@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="nl" class="scroll-smooth">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact | Streuper Coaching</title>
+<meta name="description" content="Neem contact op met Streuper Coaching in Ede voor een vrijblijvend kennismakingsgesprek.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>document.documentElement.classList.add('js')</script>
+<script>
+/* ===================================================================
+   STREUPER COACHING: gedeeld script voor alle pagina's
+   1. Kleuren en lettertypes (Tailwind)   2. Contactformulier-instelling
+   3. Menu, scroll-animaties, review-slider en formulier
+   =================================================================== */
+
+/* ---------- 1. KLEUREN EN LETTERTYPES ---------- */
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        cream: '#FAF8F5',                                   // achtergrond
+        sage:  { DEFAULT: '#2F4F4F', dark: '#233B3B', soft: '#E6ECE8' }, // accent en knoppen
+        sand:  '#F1ECE4',                                   // warme vlakken
+        ink:   '#2D2D2D'                                    // tekst
+      },
+      fontFamily: {
+        serif: ['Lora', 'Georgia', 'serif'],
+        sans:  ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif']
+      },
+      boxShadow: {
+        soft: '0 10px 40px -18px rgba(47,79,79,.28)',
+        lift: '0 24px 60px -24px rgba(47,79,79,.38)'
+      }
+    }
+  }
+};
+
+/* ---------- 2. CONTACTFORMULIER ----------
+   Standaard opent het formulier het mailprogramma van de bezoeker.
+   Wil je dat berichten rechtstreeks in je inbox komen, zonder mailprogramma?
+   Maak een gratis formulier aan bij bijvoorbeeld Formspree of Web3Forms en
+   plak hier het adres dat je krijgt, bijv. 'https://formspree.io/f/abcdwxyz'. */
+const FORM_ENDPOINT = 'https://formspree.io/f/xppdnrby';
+const MAIL_TO = 'info@streupercoaching.nl';
+
+/* ---------- 3. FUNCTIES ---------- */
+document.addEventListener('DOMContentLoaded', () => {
+
+  // menu op mobiel
+  const burger = document.getElementById('burger'), mobile = document.getElementById('mobile');
+  if (burger && mobile) {
+    burger.addEventListener('click', () => {
+      const open = mobile.classList.toggle('hidden') === false;
+      burger.setAttribute('aria-expanded', open);
+    });
+    mobile.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobile.classList.add('hidden')));
+  }
+
+  // zacht verschijnen bij scrollen
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), { threshold: .12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // review-slider (links en rechts scrollen)
+  document.querySelectorAll('[data-carousel]').forEach(root => {
+    const track = root.querySelector('[data-track]');
+    const prev = root.querySelector('[data-prev]'), next = root.querySelector('[data-next]');
+    const count = root.querySelector('[data-count]');
+    const cards = [...track.children];
+    const step = () => cards[0].getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || 24);
+    const update = () => {
+      const max = track.scrollWidth - track.clientWidth - 4;
+      prev.disabled = track.scrollLeft <= 4;
+      next.disabled = track.scrollLeft >= max;
+      if (count) count.textContent = (Math.min(cards.length, Math.round(track.scrollLeft / step()) + 1)) + ' / ' + cards.length;
+    };
+    prev.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }));
+    next.addEventListener('click', () => track.scrollBy({ left: step(), behavior: 'smooth' }));
+    track.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  });
+
+  // contactformulier
+  const form = document.getElementById('contactForm');
+  if (form) {
+    const status = document.getElementById('formStatus');
+    const show = (msg, ok) => {
+      status.textContent = msg;
+      status.className = 'mt-5 rounded-2xl px-5 py-4 text-sm ' + (ok ? 'bg-sage-soft text-sage' : 'bg-red-50 text-red-800');
+    };
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (form.website.value) return;                       // spamval: bots vullen dit veld in
+      const d = Object.fromEntries(new FormData(form));
+      const subject = 'Contact via website: ' + (d.onderwerp || 'vraag');
+      const body = 'Naam: ' + d.naam + '\nE-mail: ' + d.email + '\nTelefoon: ' + (d.telefoon || '-') + '\nOnderwerp: ' + d.onderwerp + '\n\n' + d.bericht;
+      if (FORM_ENDPOINT) {
+        try {
+          const r = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify({ ...d, _subject: subject }) });
+          if (!r.ok) throw new Error();
+          form.reset();
+          show('Dank je wel, je bericht is verstuurd. Ik neem zo snel mogelijk contact met je op.', true);
+        } catch (_) {
+          show('Versturen is niet gelukt. Mail gerust naar ' + MAIL_TO + ' of bel 06 519 033 28.', false);
+        }
+      } else {
+        location.href = 'mailto:' + MAIL_TO + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+        show('Je mailprogramma wordt geopend met je bericht. Verstuur het daar om het te versturen.', true);
+      }
+    });
+  }
+});
+
+</script>
+<style>
+/* Kleine aanvullingen op Tailwind: animaties en de review-slider */
+body{-webkit-font-smoothing:antialiased}
+
+/* zacht verschijnen bij scrollen (alleen als JavaScript aan staat) */
+.js .reveal{opacity:0;transform:translateY(18px);transition:opacity .9s ease,transform .9s ease}
+.js .reveal.in{opacity:1;transform:none}
+.d1{transition-delay:.1s!important}
+.d2{transition-delay:.2s!important}
+
+/* zwevend kaartje in de hero */
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.float{animation:float 7s ease-in-out infinite}
+
+/* review-slider: horizontaal scrollen met 'snap' */
+.snap-track{display:flex;gap:1.5rem;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:1.5rem;padding:.5rem 1.5rem 2rem;margin:0 -1.5rem;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.snap-track::-webkit-scrollbar{display:none}
+.snap-track>*{scroll-snap-align:start;flex:0 0 min(86%,26rem)}
+.snap-track:focus-visible{outline:2px solid #2F4F4F;outline-offset:4px;border-radius:1rem}
+
+@media (prefers-reduced-motion:reduce){
+  .js .reveal{opacity:1;transform:none;transition:none}
+  .float{animation:none}
+  html{scroll-behavior:auto}
+  .snap-track{scroll-behavior:auto}
+}
+
+</style>
+</head>
+<body class="bg-cream font-sans leading-relaxed text-ink antialiased">
+<header class="fixed inset-x-0 top-0 z-30 border-b border-sage/10 bg-cream/85 backdrop-blur-md">
+  <nav class="mx-auto flex h-20 max-w-6xl items-center justify-between px-6">
+    <a href="index.html" class="flex items-center gap-3">
+      <span class="grid h-10 w-10 place-items-center rounded-full bg-sage text-cream">
+        <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14"/><path d="M5 19c3-4 6-7 10-9"/></svg>
+      </span>
+      <span class="font-serif text-xl text-sage">Streuper Coaching</span>
+    </a>
+    <ul class="hidden items-center gap-9 text-[15px] font-medium md:flex"><li><a class="transition hover:text-sage text-ink/70" href="index.html">Home</a></li><li><a class="transition hover:text-sage text-ink/70" href="over-mij.html">Over mij</a></li><li class="group relative">
+        <button type="button" aria-haspopup="true" class="flex items-center gap-1.5 transition hover:text-sage text-ink/70">Onderwerpen <svg viewBox="0 0 24 24" class="h-4 w-4 transition group-hover:rotate-180 group-focus-within:rotate-180" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="invisible absolute left-1/2 top-full z-40 w-52 -translate-x-1/2 pt-4 opacity-0 transition duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+          <div role="menu" class="rounded-2xl border border-sage/10 bg-white p-2 shadow-lift"><a role="menuitem" class="block rounded-xl px-4 py-2.5 transition hover:bg-sage-soft hover:text-sage text-ink/80" href="burn-out.html">Burn-out</a><a role="menuitem" class="block rounded-xl px-4 py-2.5 transition hover:bg-sage-soft hover:text-sage text-ink/80" href="depressie.html">Depressie</a><a role="menuitem" class="block rounded-xl px-4 py-2.5 transition hover:bg-sage-soft hover:text-sage text-ink/80" href="zingeving.html">Zingeving</a><a role="menuitem" class="block rounded-xl px-4 py-2.5 transition hover:bg-sage-soft hover:text-sage text-ink/80" href="stress.html">Stress</a></div>
+        </div>
+      </li><li><a class="transition hover:text-sage text-sage" href="contact.html">Contact</a></li></ul>
+    <div class="flex items-center gap-3">
+      <a href="contact.html" class="hidden rounded-full bg-sage px-6 py-3 text-sm font-semibold text-cream shadow-soft transition hover:-translate-y-0.5 hover:bg-sage-dark sm:inline-block">Kennismakingsgesprek</a>
+      <button id="burger" class="grid h-11 w-11 place-items-center rounded-full text-sage md:hidden" aria-label="Menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg>
+      </button>
+    </div>
+  </nav>
+  <div id="mobile" class="hidden max-h-[80vh] overflow-y-auto border-t border-sage/10 bg-cream px-6 pb-6 md:hidden">
+    <a class="block py-3" href="index.html">Home</a>
+    <a class="block py-3" href="over-mij.html">Over mij</a>
+    <details >
+      <summary class="cursor-pointer list-none py-3">Onderwerpen <span class="text-ink/40">&#9662;</span></summary>
+      <a class="block py-2.5 pl-4 text-ink/80" href="burn-out.html">Burn-out</a><a class="block py-2.5 pl-4 text-ink/80" href="depressie.html">Depressie</a><a class="block py-2.5 pl-4 text-ink/80" href="zingeving.html">Zingeving</a><a class="block py-2.5 pl-4 text-ink/80" href="stress.html">Stress</a>
+    </details>
+    <a class="block py-3" href="contact.html">Contact</a>
+    <a class="mt-2 block rounded-full bg-sage px-6 py-3 text-center font-semibold text-cream" href="contact.html">Kennismakingsgesprek</a>
+  </div>
+</header>
+<main>
+<section class="relative overflow-hidden pt-36 pb-16 md:pt-44 md:pb-20">
+  <div class="pointer-events-none absolute -right-32 top-0 h-[28rem] w-[28rem] rounded-full bg-sage-soft blur-3xl"></div>
+  <div class="relative mx-auto max-w-6xl px-6 reveal">
+    <p class="text-sm font-semibold uppercase tracking-[.18em] text-sage/70">Contact</p>
+    <h1 class="mt-4 max-w-3xl font-serif text-4xl font-medium leading-[1.12] text-sage md:text-5xl">Neem contact met me op</h1>
+    <p class="mt-6 max-w-2xl text-lg text-ink/75">Vul je gegevens in en laat een bericht achter. Ik neem zo spoedig mogelijk contact met je op. Een kennismaking is vrijblijvend.</p>
+  </div>
+</section>
+<section class="pb-24 md:pb-32">
+  <div class="mx-auto grid max-w-6xl gap-10 px-6 lg:grid-cols-[3fr_2fr]">
+
+    <div class="reveal rounded-[2rem] bg-white p-8 shadow-soft md:p-12">
+      <h2 class="font-serif text-2xl text-sage md:text-3xl">Stuur een bericht</h2>
+      <form id="contactForm" class="mt-8 space-y-6">
+        <div class="grid gap-6 sm:grid-cols-2">
+          <label class="block text-sm font-medium text-ink">Naam *
+            <input class="mt-2 w-full rounded-xl border border-sage/20 bg-cream px-4 py-3 text-ink outline-none transition placeholder:text-ink/35 focus:border-sage focus:ring-2 focus:ring-sage/20" name="naam" type="text" required autocomplete="name" placeholder="Je naam">
+          </label>
+          <label class="block text-sm font-medium text-ink">E-mailadres *
+            <input class="mt-2 w-full rounded-xl border border-sage/20 bg-cream px-4 py-3 text-ink outline-none transition placeholder:text-ink/35 focus:border-sage focus:ring-2 focus:ring-sage/20" name="email" type="email" required autocomplete="email" placeholder="naam@voorbeeld.nl">
+          </label>
+        </div>
+        <div class="grid gap-6 sm:grid-cols-2">
+          <label class="block text-sm font-medium text-ink">Telefoon <span class="font-normal text-ink/50">(optioneel)</span>
+            <input class="mt-2 w-full rounded-xl border border-sage/20 bg-cream px-4 py-3 text-ink outline-none transition placeholder:text-ink/35 focus:border-sage focus:ring-2 focus:ring-sage/20" name="telefoon" type="tel" autocomplete="tel" placeholder="06 ...">
+          </label>
+          <label class="block text-sm font-medium text-ink">Waar gaat het over?
+            <select class="mt-2 w-full rounded-xl border border-sage/20 bg-cream px-4 py-3 text-ink outline-none transition placeholder:text-ink/35 focus:border-sage focus:ring-2 focus:ring-sage/20" name="onderwerp">
+              <option>Kennismaking</option><option>Stress</option><option>Burn-out</option><option>Depressie</option><option>Zingeving</option><option>Iets anders</option>
+            </select>
+          </label>
+        </div>
+        <label class="block text-sm font-medium text-ink">Bericht *
+          <textarea class="mt-2 w-full rounded-xl border border-sage/20 bg-cream px-4 py-3 text-ink outline-none transition placeholder:text-ink/35 focus:border-sage focus:ring-2 focus:ring-sage/20 min-h-[10rem] resize-y" name="bericht" required placeholder="Vertel kort waar je mee zit of wat je zoekt. Alleen wat je kwijt wilt."></textarea>
+        </label>
+        <!-- spamval: onzichtbaar voor mensen -->
+        <input type="text" name="website" tabindex="-1" autocomplete="off" class="absolute -left-[9999px] h-0 w-0 opacity-0" aria-hidden="true">
+        <label class="flex items-start gap-3 text-sm text-ink/70">
+          <input type="checkbox" required class="mt-1 h-4 w-4 rounded border-sage/30 accent-[#2F4F4F]">
+          <span>Ik ga akkoord met het gebruik van mijn gegevens om contact op te nemen, zoals beschreven in de <a class="text-sage underline" href="privacy.html">privacyverklaring</a>.</span>
+        </label>
+        <button type="submit" class="rounded-full bg-sage px-8 py-4 font-semibold text-cream shadow-soft transition hover:-translate-y-0.5 hover:bg-sage-dark hover:shadow-lift w-full sm:w-auto">Bericht verzenden</button>
+        <div id="formStatus" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+
+    <aside class="reveal d1 space-y-6">
+      <div class="relative overflow-hidden rounded-[2rem] bg-sage p-8 text-cream shadow-lift md:p-10">
+        <div class="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-cream/5"></div>
+        <h2 class="relative font-serif text-2xl">Contactgegevens</h2>
+        <dl class="relative mt-7 space-y-6">
+          <div><dt class="text-sm text-cream/60">Bel of app</dt><dd><a class="font-serif text-2xl hover:underline" href="tel:+31651903328">06 519 033 28</a></dd></div>
+          <div><dt class="text-sm text-cream/60">E-mail</dt><dd><a class="break-all font-serif text-xl hover:underline" href="mailto:info@streupercoaching.nl">info@streupercoaching.nl</a></dd></div>
+          <div><dt class="text-sm text-cream/60">Praktijk</dt><dd class="font-serif text-xl">Grote Houtplein 2<br>6718 GJ Ede (Gld)</dd></div>
+        </dl>
+        <div class="relative mt-8 flex flex-wrap gap-3">
+          <a href="https://wa.me/31651903328" class="rounded-full bg-cream px-5 py-2.5 text-sm font-semibold text-sage transition hover:bg-white">WhatsApp</a>
+          <a href="https://maps.google.com/?q=Grote+Houtplein+2+Ede" class="rounded-full px-5 py-2.5 text-sm font-semibold text-cream ring-1 ring-cream/40 transition hover:bg-cream hover:text-sage">Route plannen</a>
+        </div>
+      </div>
+
+      <div class="rounded-[2rem] bg-white p-8 shadow-soft">
+        <h2 class="font-serif text-xl text-sage">Wat gebeurt er daarna?</h2>
+        <ol class="mt-5 space-y-4 text-[15px] text-ink/75">
+          <li class="flex gap-4"><span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-sage-soft text-sm font-semibold text-sage">1</span>Ik neem zo snel mogelijk contact met je op.</li>
+          <li class="flex gap-4"><span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-sage-soft text-sm font-semibold text-sage">2</span>We plannen een vrijblijvende kennismaking.</li>
+          <li class="flex gap-4"><span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-sage-soft text-sm font-semibold text-sage">3</span>Voelt het goed? Dan plannen we een eerste sessie.</li>
+        </ol>
+        <p class="mt-6 border-t border-sage/10 pt-5 text-sm text-ink/60">Tarief: &euro;80 per sessie. Lager inkomen? Neem contact op, dan kijken we samen wat mogelijk is.</p>
+      </div>
+    </aside>
+  </div>
+</section>
+</main>
+<footer class="border-t border-sage/10 bg-white py-14">
+  <div class="mx-auto grid max-w-6xl gap-10 px-6 text-sm text-ink/70 md:grid-cols-4">
+    <div class="md:col-span-1">
+      <p class="font-serif text-xl text-sage">Streuper Coaching</p>
+      <p class="mt-3 max-w-xs">Luisteren. Begrijpen. Begeleiden.</p>
+    </div>
+    <div class="space-y-1.5">
+      <p class="font-semibold text-ink">Pagina’s</p>
+      <p><a class="hover:text-sage hover:underline" href="index.html">Home</a></p>
+      <p><a class="hover:text-sage hover:underline" href="over-mij.html">Over mij</a></p>
+      <p><a class="hover:text-sage hover:underline" href="burn-out.html">Burn-out</a></p>
+      <p><a class="hover:text-sage hover:underline" href="depressie.html">Depressie</a></p>
+      <p><a class="hover:text-sage hover:underline" href="zingeving.html">Zingeving</a></p>
+      <p><a class="hover:text-sage hover:underline" href="stress.html">Stress</a></p>
+      <p><a class="hover:text-sage hover:underline" href="contact.html">Contact</a></p>
+      <p><a class="hover:text-sage hover:underline" href="privacy.html">Privacyverklaring</a></p>
+    </div>
+    <div class="space-y-1.5">
+      <p class="font-semibold text-ink">Bedrijfsgegevens</p>
+      <p>Handelsnaam: Streuper Coaching</p>
+      <p>KvK: 99278847</p>
+      <p>BTW: NL005383066B02</p>
+    </div>
+    <div class="space-y-1.5">
+      <p class="font-semibold text-ink">Contact</p>
+      <p>Grote Houtplein 2<br>6718 GJ Ede (Gld)</p>
+      <p><a class="hover:text-sage hover:underline" href="tel:+31651903328">06 519 033 28</a></p>
+      <p><a class="hover:text-sage hover:underline" href="mailto:info@streupercoaching.nl">info@streupercoaching.nl</a></p>
+      <p><a class="hover:text-sage hover:underline" href="https://wa.me/31651903328">WhatsApp</a> &middot; <a class="hover:text-sage hover:underline" href="https://www.linkedin.com/company/110442979/">LinkedIn</a></p>
+    </div>
+  </div>
+  <p class="mx-auto mt-10 max-w-6xl border-t border-sage/10 px-6 pt-6 text-xs text-ink/50">&copy; 2026 Streuper Coaching. Alle rechten voorbehouden.</p>
+</footer>
+</body>
+</html>
