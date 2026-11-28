@@ -147,14 +147,28 @@ body{-webkit-font-smoothing:antialiased}
   .snap-track{scroll-behavior:auto}
 }
 
+
+/* kleine rollende cirkel in de header */
+.logo-link{position:relative;z-index:1;display:flex;align-items:center}
+.roller-mini{position:relative;flex:none;display:block;width:44px;height:44px;margin-left:10px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.roller-mini img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none;will-change:transform}
+.roller-mini .roller-shadow{position:absolute;left:14%;right:14%;bottom:-4px;height:8px;border-radius:50%;background:radial-gradient(closest-side,rgba(47,79,79,.25),transparent);filter:blur(1.5px)}
+.js .roller-mini [data-ring],.js .roller-mini [data-shadow]{visibility:hidden}
+@media (min-width:768px){.roller-mini{width:56px;height:56px;margin-left:14px}}
 </style>
 </head>
 <body class="bg-cream font-sans leading-relaxed text-ink antialiased">
 <header class="fixed inset-x-0 top-0 z-30 border-b border-sage/10 bg-cream/85 backdrop-blur-md">
   <nav class="mx-auto flex h-20 max-w-6xl items-center justify-between px-6">
-    <a href="index.html" class="flex items-center" aria-label="Streuper Coaching, naar de homepage">
-      <img src="logo.png" alt="Streuper Coaching" class="h-11 w-auto md:h-12">
-    </a>
+    <div class="flex items-center">
+      <a href="index.html" class="logo-link" aria-label="Streuper Coaching, naar de homepage">
+        <img src="logo.png" alt="Streuper Coaching" class="h-11 w-auto md:h-12">
+      </a>
+      <button type="button" class="roller-mini" data-roller aria-label="Laat de cirkel opnieuw rollen">
+        <span class="roller-shadow" data-shadow></span>
+        <img data-ring src="cirkel.webp" alt="" width="900" height="900" draggable="false">
+      </button>
+    </div>
     <ul class="hidden items-center gap-9 text-[15px] font-medium md:flex"><li><a class="transition hover:text-sage text-sage" href="index.html">Home</a></li><li><a class="transition hover:text-sage text-ink/70" href="over-mij.html">Over mij</a></li><li class="group relative">
         <button type="button" aria-haspopup="true" class="flex items-center gap-1.5 transition hover:text-sage text-ink/70">Onderwerpen <svg viewBox="0 0 24 24" class="h-4 w-4 transition group-hover:rotate-180 group-focus-within:rotate-180" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
         <div class="invisible absolute left-1/2 top-full z-40 w-52 -translate-x-1/2 pt-4 opacity-0 transition duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
@@ -380,5 +394,41 @@ body{-webkit-font-smoothing:antialiased}
   </div>
   <p class="mx-auto mt-10 max-w-6xl border-t border-sage/10 px-6 pt-6 text-xs text-ink/50">&copy; 2026 Streuper Coaching. Alle rechten voorbehouden.</p>
 </footer>
+<script>
+/* kleine rollende cirkel in de header: rolt bij het laden en blijft stil staan */
+document.querySelectorAll('[data-roller]').forEach(function (root) {
+  var ring = root.querySelector('[data-ring]'), shadow = root.querySelector('[data-shadow]');
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var TURNS = 2;            // minimaal aantal rondjes
+  var DURATION = 5000;      // duur in milliseconden
+  var EASING = 'cubic-bezier(.08,.62,.16,1)';   // snel weg, heel zacht tot stilstand
+  var BODY = 0.72;          // rolstraal t.o.v. het plaatje
+  var running = [];
+  function show() { ring.style.visibility = 'visible'; if (shadow) shadow.style.visibility = 'visible'; }
+  function roll() {
+    if (reduced) { show(); return; }
+    running.forEach(function (a) { a.cancel(); });
+    var size = root.offsetWidth, r = BODY * size / 2;
+    var dx = Math.max(TURNS * 2 * Math.PI * r, root.getBoundingClientRect().left + size + 24);
+    var rad = dx / r;
+    var opts = { duration: DURATION, easing: EASING, fill: 'both' };
+    show();
+    running = [ring.animate([
+      { transform: 'translateX(' + (-dx) + 'px) rotate(' + (-rad) + 'rad)' },
+      { transform: 'translateX(0) rotate(0rad)' }], opts)];
+    if (shadow) running.push(shadow.animate([
+      { transform: 'translateX(' + (-dx) + 'px)', opacity: 0 },
+      { transform: 'translateX(' + (-dx * 0.12) + 'px)', opacity: 0, offset: .35 },
+      { transform: 'translateX(0)', opacity: 1 }], opts));
+  }
+  var imgs = Array.prototype.slice.call(document.querySelectorAll('header img'));
+  var ready = Promise.all(imgs.map(function (i) {
+    return i.complete ? 0 : new Promise(function (res) { i.addEventListener('load', res); i.addEventListener('error', res); });
+  }));
+  Promise.race([ready, new Promise(function (res) { setTimeout(res, 2000); })])
+    .then(function () { setTimeout(roll, 250); });
+  root.addEventListener('click', roll);
+});
+</script>
 </body>
 </html>
