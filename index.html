@@ -148,27 +148,19 @@ body{-webkit-font-smoothing:antialiased}
 }
 
 
-/* kleine rollende cirkel in de header */
-.logo-link{position:relative;z-index:1;display:flex;align-items:center}
-.roller-mini{position:relative;flex:none;display:block;width:44px;height:44px;margin-left:10px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.roller-mini img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none;will-change:transform}
-.roller-mini .roller-shadow{position:absolute;left:14%;right:14%;bottom:-4px;height:8px;border-radius:50%;background:radial-gradient(closest-side,rgba(47,79,79,.25),transparent);filter:blur(1.5px)}
-.js .roller-mini [data-ring],.js .roller-mini [data-shadow]{visibility:hidden}
-@media (min-width:768px){.roller-mini{width:56px;height:56px;margin-left:14px}}
+/* rollende cirkel tussen de blokken */
+.roller-stage{position:relative;width:clamp(110px,15vw,150px);height:clamp(110px,15vw,150px);margin:0 auto;cursor:pointer;-webkit-tap-highlight-color:transparent;outline-offset:6px;border-radius:50%}
+.roller-stage img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none;will-change:transform}
+.roller-stage .roller-shadow{position:absolute;left:12%;right:12%;bottom:-6px;height:10px;border-radius:50%;background:radial-gradient(closest-side,rgba(47,79,79,.25),transparent);filter:blur(2px)}
+.js .roller-stage [data-ring],.js .roller-stage [data-shadow]{visibility:hidden}
 </style>
 </head>
 <body class="bg-cream font-sans leading-relaxed text-ink antialiased">
 <header class="fixed inset-x-0 top-0 z-30 border-b border-sage/10 bg-cream/85 backdrop-blur-md">
   <nav class="mx-auto flex h-20 max-w-6xl items-center justify-between px-6">
-    <div class="flex items-center">
-      <a href="index.html" class="logo-link" aria-label="Streuper Coaching, naar de homepage">
-        <img src="logo.png" alt="Streuper Coaching" class="h-11 w-auto md:h-12">
-      </a>
-      <button type="button" class="roller-mini" data-roller aria-label="Laat de cirkel opnieuw rollen">
-        <span class="roller-shadow" data-shadow></span>
-        <img data-ring src="cirkel.webp" alt="" width="900" height="900" draggable="false">
-      </button>
-    </div>
+    <a href="index.html" class="flex items-center" aria-label="Streuper Coaching, naar de homepage">
+      <img src="logo.png" alt="Streuper Coaching" class="h-11 w-auto md:h-12">
+    </a>
     <ul class="hidden items-center gap-9 text-[15px] font-medium md:flex"><li><a class="transition hover:text-sage text-sage" href="index.html">Home</a></li><li><a class="transition hover:text-sage text-ink/70" href="over-mij.html">Over mij</a></li><li class="group relative">
         <button type="button" aria-haspopup="true" class="flex items-center gap-1.5 transition hover:text-sage text-ink/70">Onderwerpen <svg viewBox="0 0 24 24" class="h-4 w-4 transition group-hover:rotate-180 group-focus-within:rotate-180" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
         <div class="invisible absolute left-1/2 top-full z-40 w-52 -translate-x-1/2 pt-4 opacity-0 transition duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
@@ -222,6 +214,13 @@ body{-webkit-font-smoothing:antialiased}
         <p class="mt-1 text-sm text-ink/60">Kom kijken of het klikt.</p>
       </div>
     </div>
+  </div>
+</section>
+
+<section class="overflow-hidden py-8 md:py-10" aria-label="Illustratie: een ring met mensen, gebouwen en bomen die rustig tot stilstand rolt">
+  <div class="roller-stage" data-roller role="button" tabindex="0" aria-label="Laat de cirkel opnieuw rollen">
+    <span class="roller-shadow" data-shadow></span>
+    <img data-ring src="cirkel.webp" alt="Tekening van een ring met mensen, gebouwen en bomen" width="900" height="900" draggable="false">
   </div>
 </section>
 
@@ -395,12 +394,12 @@ body{-webkit-font-smoothing:antialiased}
   <p class="mx-auto mt-10 max-w-6xl border-t border-sage/10 px-6 pt-6 text-xs text-ink/50">&copy; 2026 Streuper Coaching. Alle rechten voorbehouden.</p>
 </footer>
 <script>
-/* kleine rollende cirkel in de header: rolt bij het laden en blijft stil staan */
+/* rollende cirkel: rolt zodra hij in beeld komt van links naar rechts en blijft dan stil staan */
 document.querySelectorAll('[data-roller]').forEach(function (root) {
   var ring = root.querySelector('[data-ring]'), shadow = root.querySelector('[data-shadow]');
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var TURNS = 2;            // minimaal aantal rondjes
-  var DURATION = 5000;      // duur in milliseconden
+  var DURATION = 6000;      // duur in milliseconden
   var EASING = 'cubic-bezier(.08,.62,.16,1)';   // snel weg, heel zacht tot stilstand
   var BODY = 0.72;          // rolstraal t.o.v. het plaatje
   var running = [];
@@ -421,13 +420,15 @@ document.querySelectorAll('[data-roller]').forEach(function (root) {
       { transform: 'translateX(' + (-dx * 0.12) + 'px)', opacity: 0, offset: .35 },
       { transform: 'translateX(0)', opacity: 1 }], opts));
   }
-  var imgs = Array.prototype.slice.call(document.querySelectorAll('header img'));
-  var ready = Promise.all(imgs.map(function (i) {
-    return i.complete ? 0 : new Promise(function (res) { i.addEventListener('load', res); i.addEventListener('error', res); });
-  }));
-  Promise.race([ready, new Promise(function (res) { setTimeout(res, 2000); })])
-    .then(function () { setTimeout(roll, 250); });
-  root.addEventListener('click', roll);
+  // start zodra de cirkel in beeld komt (één keer)
+  var loaded = ring.complete ? Promise.resolve() : new Promise(function (res) { ring.addEventListener('load', res); ring.addEventListener('error', res); });
+  loaded.then(function () {
+    if (reduced || !('IntersectionObserver' in window)) { show(); return; }
+    var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { roll(); io.disconnect(); } }, { threshold: 0.6 });
+    io.observe(root);
+  });
+  root.addEventListener('click', roll);   // klik of tik: opnieuw rollen
+  root.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); roll(); } });
 });
 </script>
 </body>
