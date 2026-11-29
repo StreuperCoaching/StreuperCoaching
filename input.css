@@ -1,0 +1,4 @@
+/* Beginpunt voor je eigen style.css: laat Tailwind alleen de klassen genereren die je gebruikt. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
