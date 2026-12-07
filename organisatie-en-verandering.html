@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="nl" class="scroll-smooth">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organisatie &amp; Verandering | Tom Streuper – Procesverbetering &amp; Digitalisering</title>
+<meta name="description" content="Interim procesverbetering, operational excellence, digitalisering en mensgerichte veranderbegeleiding door Tom Streuper in Midden-Nederland.">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>document.documentElement.classList.add('js')</script>
+<script>
+/* ===================================================================
+   STREUPER COACHING / ORGANISATIE & VERANDERING: gedeeld script
+   =================================================================== */
+
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        cream: '#FAF8F5',
+        sage:  { DEFAULT: '#2F4F4F', dark: '#233B3B', soft: '#E6ECE8' },
+        sand:  '#F1ECE4',
+        ink:   '#2D2D2D'
+      },
+      fontFamily: {
+        serif: ['Lora', 'Georgia', 'serif'],
+        sans:  ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif']
+      },
+      boxShadow: {
+        soft: '0 10px 40px -18px rgba(47,79,79,.28)',
+        lift: '0 24px 60px -24px rgba(47,79,79,.38)'
+      }
+    }
+  }
+};
+
+const FORM_ENDPOINT = 'https://formspree.io/f/xppdnrby';
+const MAIL_TO = 'info@streupercoaching.nl';
+
+document.addEventListener('DOMContentLoaded', () => {
+  // menu op mobiel
+  const burger = document.getElementById('burger'), mobile = document.getElementById('mobile');
+  if (burger && mobile) {
+    burger.addEventListener('click', () => {
+      const open = mobile.classList.toggle('hidden') === false;
+      burger.setAttribute('aria-expanded', open);
+    });
+    mobile.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobile.classList.add('hidden')));
+  }
+
+  // zacht verschijnen bij scrollen
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), { threshold: .12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // contactformulier
+  const form = document.getElementById('contactForm');
+  if (form) {
+    const status = document.getElementById('formStatus');
+    const show = (msg, ok) => {
+      status.textContent = msg;
+      status.className = 'mt-5 rounded-2xl px-5 py-4 text-sm ' + (ok ? 'bg-sage-soft text-sage' : 'bg-red-50 text-red-800');
+    };
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (form.website.value) return;
+      const d = Object.fromEntries(new FormData(form));
+      const subject = 'Zakelijke aanvraag (Organisatie & Verandering): ' + (d.onderwerp || 'kennismaking');
+      const body = 'Naam: ' + d.naam + '\nOrganisatie: ' + (d.organisatie || '-') + '\nE-mail: ' + d.email + '\nTelefoon: ' + (d.telefoon || '-') + '\nOnderwerp: ' + d.onderwerp + '\n\n' + d.bericht;
+      if (FORM_ENDPOINT) {
+        try {
+          const r = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify({ ...d, _subject: subject }) });
+          if (!r.ok) throw new Error();
+          form.reset();
+          show('Dank je wel, je bericht is verstuurd. Ik neem zo snel mogelijk contact met je op.', true);
+        } catch (_) {
+          show('Versturen is niet gelukt. Mail gerust naar ' + MAIL_TO + ' of bel 06 519 033 28.', false);
+        }
+      } else {
+        location.href = 'mailto:' + MAIL_TO + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+        show('Je mailprogramma wordt geopend met je bericht. Verstuur het daar om het te versturen.', true);
+      }
+    });
+  }
+});
+</script>
+<style>
+body{-webkit-font-smoothing:antialiased}
+.js .reveal{opacity:0;transform:translateY(18px);transition:opacity .9s ease,transform .9s ease}
+.js .reveal.in{opacity:1;transform:none}
+.d1{transition-delay:.1s!important}
+.d2{transition-delay:.2s!important}
+@media (prefers-reduced-motion:reduce){
+  .js .reveal{opacity:1;transform:none;transition:none}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body class="bg-cream font-sans leading-relaxed text-ink antialiased">
+
+<!-- HEADER (aangepast voor het zakelijke uitstapje met directe terug-link naar Coaching) -->
+<header class="fixed inset-x-0 top-0 z-30 border-b border-sage/10 bg-cream/85 backdrop-blur-md">
+  <nav class="mx-auto flex h-20 max-w-6xl items-center justify-between px-6">
+    <div class="flex items-center gap-4">
+      <a href="index.html" class="flex items-center" aria-label="Streuper Coaching, terug naar Coaching">
+        <img src="logo.png" alt="Streuper Coaching" class="h-11 w-auto md:h-12">
+      </a>
+      <span class="hidden h-5 w-px bg-sage/20 sm:inline-block" aria-hidden="true"></span>
+      <span class="hidden text-xs font-semibold uppercase tracking-[.15em] text-sage/80 sm:inline-block">Organisatie &amp; Verandering</span>
+    </div>
+
+    <ul class="hidden items-center gap-7 text-[15px] font-medium md:flex">
+      <li><a class="transition hover:text-sage text-ink/70" href="#aanpak">Proces &amp; Mens</a></li>
+      <li><a class="transition hover:text-sage text-ink/70" href="#expertise">Expertise</a></li>
+      <li><a class="transition hover:text-sage text-ink/70" href="#resultaten">Resultaten</a></li>
+      <li><a class="transition hover:text-sage text-ink/70" href="#werkwijze">Samenwerking</a></li>
+      <li class="pl-1">
+        <a class="inline-flex items-center gap-1.5 rounded-full bg-sage-soft/80 px-4 py-1.5 text-[14px] font-medium text-sage transition hover:bg-sage hover:text-cream" href="index.html">
+          <span aria-hidden="true">&larr;</span> Coaching
+        </a>
+      </li>
+    </ul>
+
+    <div class="flex items-center gap-3">
+      <a href="#contact" class="hidden rounded-full bg-sage px-6 py-3 text-sm font-semibold text-cream shadow-soft transition hover:-translate-y-0.5 hover:bg-sage-dark sm:inline-block">Kennismaken</a>
+      <button id="burger" class="grid h-11 w-11 place-items-center rounded-full text-sage md:hidden" aria-label="Menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobiel menu -->
+  <div id="mobile" class="hidden max-h-[80vh] overflow-y-auto border-t border-sage/10 bg-cream px-6 pb-6 md:hidden">
+    <a class="my-2 block rounded-xl bg-sage-soft/80 px-4 py-3 font-medium text-sage" href="index.html">&larr; Terug naar Coaching</a>
+    <a class="block py-3" href="#aanpak">Proces &amp; Mens</a>
+    <a class="block py-3" href="#expertise">Expertise</a>
+    <a class="block py-3" href="#resultaten">Resultaten</a>
+    <a class="block py-3" href="#werkwijze">Samenwerking</a>
+    <a class="mt-2 block rounded-full bg-sage px-6 py-3 text-center font-semibold text-cream" href="#contact">Kennismaken</a>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="relative overflow-hidden pt-36 pb-24 md:pt-44 md:pb-32">
+    <div class="pointer-events-none absolute -right-40 top-10 h-[34rem] w-[34rem] rounded-full bg-sage-soft blur-3xl"></div>
+    <div class="relative mx-auto grid max-w-6xl items-center gap-16 px-6 md:grid-cols-[7fr_5fr]">
+      <div class="reveal">
+        <div class="mb-5 flex flex-wrap items-center gap-3">
+          <a href="index.html" class="inline-flex items-center gap-1.5 rounded-full bg-sand px-3.5 py-1.5 text-xs font-semibold text-sage transition hover:bg-sage hover:text-cream">
+            <span>&larr;</span> Terug naar Coaching
+          </a>
+          <span class="inline-flex items-center gap-2 rounded-full bg-sage-soft px-4 py-1.5 text-sm font-medium text-sage">
+            <span class="h-2 w-2 rounded-full bg-sage"></span> Interim &amp; Projectbasis · Midden-Nederland
+          </span>
+        </div>
+
+        <h1 class="font-serif text-4xl font-medium leading-[1.12] text-sage sm:text-5xl lg:text-[3.3rem]">
+          Rust, structuur en<br>slimmere processen<br>voor organisaties.
+        </h1>
+        <p class="mt-7 max-w-xl text-lg text-ink/75">
+          Veel organisaties verliezen ongemerkt tijd en energie aan omslachtige werkprocessen, dubbel handwerk of systemen die net niet aansluiten op de praktijk. Met ruim 30 jaar ervaring in techniek, operations en digitalisering help ik teams en organisaties om daar weer overzicht en snelheid in te brengen.
+        </p>
+
+        <div class="mt-10 flex flex-wrap items-center gap-4">
+          <a href="#contact" class="rounded-full bg-sage px-8 py-4 font-semibold text-cream shadow-soft transition hover:-translate-y-0.5 hover:bg-sage-dark hover:shadow-lift">Vrijblijvend kennismaken</a>
+          <a href="#expertise" class="rounded-full px-8 py-4 font-semibold text-sage ring-1 ring-sage/30 transition hover:bg-sage hover:text-cream">Waarmee ik help</a>
+        </div>
+
+        <ul class="mt-12 flex flex-wrap gap-x-8 gap-y-3 text-sm text-ink/70">
+          <li class="flex items-center gap-2"><span class="text-sage">&#10003;</span> Operational Excellence &amp; CI</li>
+          <li class="flex items-center gap-2"><span class="text-sage">&#10003;</span> Procesautomatisering &amp; BI</li>
+          <li class="flex items-center gap-2"><span class="text-sage">&#10003;</span> Mensgerichte verandering</li>
+        </ul>
+      </div>
+
+      <div class="reveal d2 relative">
+        <div class="absolute -bottom-5 -left-5 h-full w-full rounded-[2rem] bg-sand"></div>
+        <div class="relative rounded-[2rem] bg-white p-8 shadow-lift md:p-10">
+          <p class="text-xs font-semibold uppercase tracking-[.18em] text-sage/70">In het kort</p>
+          <h2 class="mt-3 font-serif text-2xl font-medium text-sage">De brug tussen werkvloer, management en IT</h2>
+          <p class="mt-4 text-[15px] text-ink/75">
+            Ik kijk nuchter en analytisch naar hoe het werk écht loopt. Samen met de mensen op de vloer breng ik knelpunten in kaart, ontwerp ik praktische verbeteringen of digitale oplossingen, en begeleid ik de invoering van begin tot eind.
+          </p>
+          <dl class="mt-7 space-y-4 border-t border-sage/10 pt-6 text-sm">
+            <div class="flex items-baseline justify-between gap-4">
+              <dt class="text-ink/60">Ervaring</dt>
+              <dd class="font-semibold text-sage">30+ jaar in techniek, service &amp; operations</dd>
+            </div>
+            <div class="flex items-baseline justify-between gap-4">
+              <dt class="text-ink/60">Inzetbaarheid</dt>
+              <dd class="font-semibold text-sage">Tot 3 à 4 dagen per week (zzp / interim)</dd>
+            </div>
+            <div class="flex items-baseline justify-between gap-4">
+              <dt class="text-ink/60">Regio</dt>
+              <dd class="font-semibold text-sage">Ede / Midden-Nederland / Hybride</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WAAROM PROCES EN MENS -->
+  <section id="aanpak" class="bg-white py-24 md:py-32">
+    <div class="mx-auto grid max-w-6xl items-center gap-16 px-6 md:grid-cols-[5fr_6fr]">
+      <div class="reveal relative mx-auto w-full max-w-md">
+        <div class="absolute -left-5 -top-5 h-full w-full rounded-[2rem] bg-sage-soft"></div>
+        <div class="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-sand shadow-lift">
+          <img src="tom.webp" alt="Tom Streuper" class="h-full w-full object-cover" loading="lazy">
+        </div>
+      </div>
+
+      <div class="reveal d1">
+        <p class="text-sm font-semibold uppercase tracking-[.18em] text-sage/70">Mijn achtergrond</p>
+        <h2 class="mt-4 font-serif text-3xl font-medium leading-tight text-sage md:text-4xl">
+          Een nieuw proces of systeem werkt pas als mensen ermee willen werken
+        </h2>
+        <p class="mt-6 text-ink/75">
+          Mijn loopbaan begon in de techniek en procesautomatisering (o.a. bij AKZO Nobel en Carrier) en groeide door naar procesmanagement, business intelligence en operations. In rollen als Business Intelligence Consultant, Manager Operations en Continuous Improvement Specialist hielp ik tientallen organisaties om processen te stroomlijnen en te digitaliseren.
+        </p>
+        <p class="mt-4 text-ink/75">
+          Naast mijn zakelijke werk heb ik een opleiding tot coach/psychotherapeut afgerond en run ik mijn eigen <a href="index.html" class="font-semibold text-sage underline decoration-sage/40 underline-offset-4 hover:decoration-sage">coachingpraktijk</a> in Ede. Juist die combinatie maakt in organisaties het verschil: ik spreek de taal van de techniek, de cijfers én de werkvloer—en heb oog voor weerstand, gedrag en samenwerking tijdens verandering.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERTISE -->
+  <section id="expertise" class="py-24 md:py-32">
+    <div class="mx-auto max-w-6xl px-6">
+      <div class="reveal mx-auto max-w-2xl text-center">
+        <p class="text-sm font-semibold uppercase tracking-[.18em] text-sage/70">Expertise</p>
+        <h2 class="mt-4 font-serif text-3xl font-medium text-sage md:text-4xl">Waarvoor je mij kunt inschakelen</h2>
+        <p class="mt-4 text-ink/75">Op projectbasis of als interim-specialist voor 1 tot 4 dagen per week.</p>
+      </div>
+
+      <div class="mt-16 grid gap-7 md:grid-cols-3">
+        <article class="reveal rounded-2xl bg-white p-9 shadow-soft transition duration-300 hover:-translate-y-1.5 hover:shadow-lift">
+          <div class="grid h-14 w-14 place-items-center rounded-2xl bg-sage-soft text-sage">
+            <svg viewBox="0 0 24 24" class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
+          </div>
+          <h3 class="mt-7 font-serif text-2xl text-sage">Procesverbetering &amp; Continuous Improvement</h3>
+          <p class="mt-3 text-ink/70">
+            Stroperige werkprocessen en knelpunten scherp in kaart brengen (o.a. in service, techniek, productie en facilitaire dienstverlening), verspilling wegnemen en teams meenemen in continu verbeteren.
+          </p>
+          <ul class="mt-6 space-y-2 border-t border-sage/10 pt-5 text-sm text-ink/75">
+            <li>&#10003; Procesanalyse &amp; waardestromen</li>
+            <li>&#10003; Operational Excellence (ACE / Lean)</li>
+            <li>&#10003; Kwaliteit &amp; doorlooptijdverkorting</li>
+          </ul>
+        </article>
+
+        <article class="reveal d1 rounded-2xl bg-white p-9 shadow-soft transition duration-300 hover:-translate-y-1.5 hover:shadow-lift">
+          <div class="grid h-14 w-14 place-items-center rounded-2xl bg-sage-soft text-sage">
+            <svg viewBox="0 0 24 24" class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+          </div>
+          <h3 class="mt-7 font-serif text-2xl text-sage">Digitalisering &amp; Procesautomatisering</h3>
+          <p class="mt-3 text-ink/70">
+            Bedrijfsbehoeften vertalen naar heldere functionele ontwerpen, KPI-dashboards of maatwerkapplicaties—en het traject begeleiden van ontwerp en testen tot implementatie en gebruikerstraining.
+          </p>
+          <ul class="mt-6 space-y-2 border-t border-sage/10 pt-5 text-sm text-ink/75">
+            <li>&#10003; Functioneel ontwerp &amp; projectleiding</li>
+            <li>&#10003; Business Intelligence &amp; KPI-dashboards</li>
+            <li>&#10003; ERP/CRM-adoptie (o.a. SAP, Dynamics)</li>
+          </ul>
+        </article>
+
+        <article class="reveal d2 rounded-2xl bg-white p-9 shadow-soft transition duration-300 hover:-translate-y-1.5 hover:shadow-lift">
+          <div class="grid h-14 w-14 place-items-center rounded-2xl bg-sage-soft text-sage">
+            <svg viewBox="0 0 24 24" class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <h3 class="mt-7 font-serif text-2xl text-sage">Operations &amp; Veranderbegeleiding</h3>
+          <p class="mt-3 text-ink/70">
+            Rust en structuur aanbrengen bij groei, samenvoeging van afdelingen of na een overname. Inclusief 1-op-1-coaching van leidinggevenden en teambegeleiding om verandering duurzaam te verankeren.
+          </p>
+          <ul class="mt-6 space-y-2 border-t border-sage/10 pt-5 text-sm text-ink/75">
+            <li>&#10003; Afstemming tussen afdelingen &amp; planning</li>
+            <li>&#10003; Integratie na overname</li>
+            <li>&#10003; Coaching van managers &amp; teams</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRAKTIJKRESULTATEN -->
+  <section id="resultaten" class="bg-sand py-24 md:py-28">
+    <div class="mx-auto max-w-6xl px-6">
+      <div class="reveal mx-auto max-w-2xl text-center">
+        <p class="text-sm font-semibold uppercase tracking-[.18em] text-sage/70">Praktijkvoorbeelden</p>
+        <h2 class="mt-4 font-serif text-3xl font-medium text-sage md:text-4xl">Bewezen resultaat op de werkvloer</h2>
+        <p class="mt-4 text-ink/75">Geen dikke adviesrapporten voor in de la, maar concrete oplossingen die direct tijd en rust opleveren.</p>
+      </div>
+
+      <div class="mt-14 grid gap-7 md:grid-cols-2">
+        <article class="reveal rounded-2xl bg-white p-8 shadow-soft md:p-10">
+          <div class="flex items-baseline justify-between gap-4">
+            <span class="rounded-full bg-sage-soft px-3.5 py-1 text-xs font-semibold text-sage">Service &amp; Buitendienst</span>
+            <span class="font-serif text-2xl font-medium text-sage">4.400 uur / jaar</span>
+          </div>
+          <h3 class="mt-5 font-serif text-2xl text-sage">Digitalisering buitendienst – Carrier</h3>
+          <p class="mt-3 text-[15px] text-ink/75">
+            Processen van 60 servicemonteurs in kaart gebracht en vertaald naar één mobiele applicatie voor werkbonnen, materiaalbestellingen, preventief onderhoud, planning en urenregistratie. Resultaat: circa 20 minuten minder administratie per monteur per dag (2,5–3 FTE) en 5–10% extra operationele productiviteit.
+          </p>
+        </article>
+
+        <article class="reveal d1 rounded-2xl bg-white p-8 shadow-soft md:p-10">
+          <div class="flex items-baseline justify-between gap-4">
+            <span class="rounded-full bg-sage-soft px-3.5 py-1 text-xs font-semibold text-sage">Techniek &amp; Data</span>
+            <span class="font-serif text-2xl font-medium text-sage">1.000+ gebruikers</span>
+          </div>
+          <h3 class="mt-5 font-serif text-2xl text-sage">Automatische meetrapportage – Fugro</h3>
+          <p class="mt-3 text-[15px] text-ink/75">
+            Procesinventarisatie, functioneel ontwerp en projectleiding voor een internationale applicatie (NL, DE, VK) voor boor- en sonderingsprojecten. Via API-koppelingen worden meetresultaten rechtstreeks vanuit machines verwerkt, wat handmatig tekenwerk voorkomt en bij kleine projecten al circa één week tijdswinst oplevert.
+          </p>
+        </article>
+
+        <article class="reveal rounded-2xl bg-white p-8 shadow-soft md:p-10">
+          <div class="flex items-baseline justify-between gap-4">
+            <span class="rounded-full bg-sage-soft px-3.5 py-1 text-xs font-semibold text-sage">BI &amp; Dashboards</span>
+            <span class="font-serif text-2xl font-medium text-sage">7.000–10.000 uur</span>
+          </div>
+          <h3 class="mt-5 font-serif text-2xl text-sage">Stuurinformatie &amp; digitalisering – IBN</h3>
+          <p class="mt-3 text-[15px] text-ink/75">
+            Circa 25–30 papieren formulieren en checklists teruggebracht tot overzichtelijke KPI-dashboards waarmee gebruikers binnen drie klikken de onderliggende brondata raadplegen. Goed voor een verwachte jaarlijkse administratieve besparing van 4 tot 6 FTE.
+          </p>
+        </article>
+
+        <article class="reveal d1 rounded-2xl bg-white p-8 shadow-soft md:p-10">
+          <div class="flex items-baseline justify-between gap-4">
+            <span class="rounded-full bg-sage-soft px-3.5 py-1 text-xs font-semibold text-sage">Operations &amp; Integratie</span>
+            <span class="font-serif text-2xl font-medium text-sage">8 afdelingen</span>
+          </div>
+          <h3 class="mt-5 font-serif text-2xl text-sage">Integratie na overname – Alles op Groen</h3>
+          <p class="mt-3 text-[15px] text-ink/75">
+            Na een overname twee bedrijfsonderdelen, circa 50 medewerkers en acht afdelingen (planning, werkvoorbereiding, inkoop, verkoop, administratie en projecten) samengebracht in één eenduidige werkwijze en gedeeld systeem.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- SAMENWERKING -->
+  <section id="werkwijze" class="py-24 md:py-32">
+    <div class="mx-auto max-w-6xl px-6">
+      <div class="reveal mx-auto max-w-2xl text-center">
+        <p class="text-sm font-semibold uppercase tracking-[.18em] text-sage/70">Samenwerking</p>
+        <h2 class="mt-4 font-serif text-3xl font-medium text-sage md:text-4xl">Zo gaan we aan de slag</h2>
+      </div>
+
+      <ol class="mt-14 grid gap-6 md:grid-cols-3">
+        <li class="reveal rounded-2xl bg-white p-8 shadow-soft">
+          <span class="grid h-10 w-10 place-items-center rounded-full bg-sage font-semibold text-cream">1</span>
+          <h3 class="mt-5 font-serif text-xl text-sage">Vrijblijvende kennismaking</h3>
+          <p class="mt-2 text-[15px] text-ink/70">We bespreken het vraagstuk, wat er nu schuurt in het proces of team en of mijn aanpak daarbij past.</p>
+        </li>
+        <li class="reveal d1 rounded-2xl bg-white p-8 shadow-soft">
+          <span class="grid h-10 w-10 place-items-center rounded-full bg-sage font-semibold text-cream">2</span>
+          <h3 class="mt-5 font-serif text-xl text-sage">Scherpe analyse op de vloer</h3>
+          <p class="mt-2 text-[15px] text-ink/70">Ik kijk mee in de praktijk, spreek betrokken medewerkers en breng helder in beeld waar de grootste winst zit.</p>
+        </li>
+        <li class="reveal d2 rounded-2xl bg-white p-8 shadow-soft">
+          <span class="grid h-10 w-10 place-items-center rounded-full bg-sage font-semibold text-cream">3</span>
+          <h3 class="mt-5 font-serif text-xl text-sage">Uitvoering &amp; borging</h3>
+          <p class="mt-2 text-[15px] text-ink/70">Samen voeren we de verbetering of digitalisering door en zorgen we dat iedereen er prettig mee kan werken.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="pb-24 md:pb-32">
+    <div class="mx-auto max-w-5xl px-6">
+      <div class="reveal grid gap-12 rounded-[2rem] bg-white p-8 shadow-lift md:grid-cols-[5fr_6fr] md:p-14">
+        <div>
+          <p class="text-sm font-semibold uppercase tracking-[.18em] text-sage/70">Contact</p>
+          <h2 class="mt-4 font-serif text-3xl font-medium text-sage">Even sparren over een vraagstuk of opdracht?</h2>
+          <p class="mt-4 text-ink/75">
+            Zoek je tijdelijke versterking bij procesverbetering, digitalisering of een verandertraject? Neem gerust contact op voor een vrijblijvende kennismaking.
+          </p>
+
+          <div class="mt-8 space-y-3 text-sm text-ink/80">
+            <p><strong class="text-sage">Telefoon:</strong> <a class="hover:underline" href="tel:+31651903328">06 519 033 28</a></p>
+            <p><strong class="text-sage">E-mail:</strong> <a class="hover:underline" href="mailto:tom.streuper@outlook.com">tom.streuper@outlook.com</a></p>
+            <p><strong class="text-sage">Beschikbaarheid:</strong> Tot 3 à 4 dagen per week (in overleg)</p>
+            <p><strong class="text-sage">Regio:</strong> Ede / Midden-Nederland / Hybride</p>
+          </div>
+
+          <div class="mt-8 border-t border-sage/10 pt-6">
+            <a href="index.html" class="inline-flex items-center gap-2 text-sm font-semibold text-sage hover:underline">
+              <span>&larr;</span> Op zoek naar persoonlijke coaching? Ga naar Streuper Coaching
+            </a>
+          </div>
+        </div>
+
+        <form id="contactForm" class="space-y-4">
+          <input type="text" name="website" class="hidden" tabindex="-1" autocomplete="off">
+          <div>
+            <label for="naam" class="block text-sm font-medium text-ink">Naam *</label>
+            <input id="naam" name="naam" type="text" required class="mt-1.5 w-full rounded-xl border border-sage/20 bg-cream px-4 py-3 text-sm focus:border-sage focus:outline-none">
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="organisatie" class="block text-sm font-medium text-ink">Organisatie</label>
+              <input id="organisatie" name="organisatie" type="text" class="mt-1.5 w-full rounded-xl border border-sage/20 bg-cream px-4 py-3 text-sm focus:border-sage focus:outline-none">
+            </div>
+            <div>
+              <label for="telefoon" class="block text-sm font-medium text-ink">Telefoon</label>
+              <input id="telefoon" name="telefoon" type="tel" class="mt-1.5 w-full rounded-xl border border-sage/20 bg-cream px-4 py-3 text-sm focus:border-sage focus:outline-none">
+            </div>
+          </div>
+          <div>
+            <label for="email" class="block text-sm font-medium text-ink">E-mailadres *</label>
+            <input id="email" name="email" type="email" required class="mt-1.5 w-full rounded-xl border border-sage/20 bg-cream px-4 py-3 text-sm focus:border-sage focus:outline-none">
+          </div>
+          <div>
+            <label for="onderwerp" class="block text-sm font-medium text-ink">Waar gaat het over?</label>
+            <select id="onderwerp" name="onderwerp" class="mt-1.5 w-full rounded-xl border border-sage/20 bg-cream px-4 py-3 text-sm focus:border-sage focus:outline-none">
+              <option value="Procesverbetering / Continuous Improvement">Procesverbetering / Continuous Improvement</option>
+              <option value="Digitalisering / Functioneel ontwerp / BI">Digitalisering / Functioneel ontwerp / BI</option>
+              <option value="Operations / Veranderbegeleiding">Operations / Veranderbegeleiding</option>
+              <option value="Interim opdracht / Kennismaking">Interim opdracht / Kennismaking</option>
+            </select>
+          </div>
+          <div>
+            <label for="bericht" class="block text-sm font-medium text-ink">Toelichting *</label>
+            <textarea id="bericht" name="bericht" rows="4" required class="mt-1.5 w-full rounded-xl border border-sage/20 bg-cream px-4 py-3 text-sm focus:border-sage focus:outline-none" placeholder="Vertel kort waar je naar op zoek bent..."></textarea>
+          </div>
+          <button type="submit" class="w-full rounded-full bg-sage px-8 py-4 font-semibold text-cream shadow-soft transition hover:-translate-y-0.5 hover:bg-sage-dark">
+            Bericht versturen
+          </button>
+          <div id="formStatus" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- FOOTER (identiek aan de hoofdpagina, met directe link terug naar Coaching) -->
+<footer class="border-t border-sage/10 bg-white py-14">
+  <div class="mx-auto grid max-w-6xl gap-10 px-6 text-sm text-ink/70 md:grid-cols-4">
+    <div class="md:col-span-1">
+      <a href="index.html" aria-label="Naar Streuper Coaching"><img src="logo.png" alt="Streuper Coaching" class="h-12 w-auto"></a>
+      <p class="mt-4 max-w-xs">Luisteren. Begrijpen. Begeleiden.</p>
+      <img src="voorzijde_praktijk.webp" alt="Voorzijde van de praktijk" class="mt-5 hidden h-28 w-full max-w-[15rem] rounded-2xl object-cover shadow-soft md:block" loading="lazy">
+    </div>
+    <div class="space-y-1.5">
+      <p class="font-semibold text-ink">Pagina’s</p>
+      <p><a class="font-medium text-sage hover:underline" href="index.html">&larr; Coaching (Home)</a></p>
+      <p><a class="hover:text-sage hover:underline" href="over-mij.html">Over mij</a></p>
+      <p><a class="hover:text-sage hover:underline" href="burn-out.html">Burn-out</a></p>
+      <p><a class="hover:text-sage hover:underline" href="depressie.html">Depressie</a></p>
+      <p><a class="hover:text-sage hover:underline" href="zingeving.html">Zingeving</a></p>
+      <p><a class="hover:text-sage hover:underline" href="stress.html">Stress</a></p>
+      <p><a class="hover:text-sage hover:underline" href="organisatie-en-verandering.html">Organisatie &amp; Verandering</a></p>
+      <p><a class="hover:text-sage hover:underline" href="contact.html">Contact</a></p>
+      <p><a class="hover:text-sage hover:underline" href="privacy.html">Privacyverklaring</a></p>
+    </div>
+    <div class="space-y-1.5">
+      <p class="font-semibold text-ink">Bedrijfsgegevens</p>
+      <p>Handelsnaam: Streuper Coaching</p>
+      <p>KvK: 99278847</p>
+      <p>BTW: NL005383066B02</p>
+      <a href="https://coachoverzicht.nl/coach/streuper-coaching?via=deel" target="_blank" rel="noopener" class="mt-4 block w-fit">
+        <img src="streuper-coaching-deelbeeld.png" alt="Streuper Coaching op Coach Overzicht" class="h-auto max-h-28 w-auto max-w-[10rem]" loading="lazy">
+      </a>
+    </div>
+    <div class="space-y-1.5">
+      <p class="font-semibold text-ink">Contact</p>
+      <p>Grote Houtplein 2<br>6718 GJ Ede (Gld)</p>
+      <p><a class="hover:text-sage hover:underline" href="tel:+31651903328">06 519 033 28</a></p>
+      <p><a class="hover:text-sage hover:underline" href="mailto:info@streupercoaching.nl">info@streupercoaching.nl</a></p>
+      <p><a class="hover:text-sage hover:underline" href="https://wa.me/31651903328">WhatsApp</a> &middot; <a class="hover:text-sage hover:underline" href="https://www.linkedin.com/company/110442979/">LinkedIn</a></p>
+    </div>
+  </div>
+  <p class="mx-auto mt-10 max-w-6xl border-t border-sage/10 px-6 pt-6 text-xs text-ink/50">&copy; 2026 Streuper Coaching. Alle rechten voorbehouden.</p>
+</footer>
+<script src="cookies.js" defer></script>
+</body>
+</html>
