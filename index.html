@@ -161,12 +161,20 @@ body{-webkit-font-smoothing:antialiased}
     <a href="index.html" class="flex items-center" aria-label="Streuper Coaching, naar de homepage">
       <img src="logo.png" alt="Streuper Coaching" class="h-11 w-auto md:h-12">
     </a>
-    <ul class="hidden items-center gap-9 text-[15px] font-medium md:flex"><li><a class="transition hover:text-sage text-sage" href="index.html">Home</a></li><li><a class="transition hover:text-sage text-ink/70" href="over-mij.html">Over mij</a></li><li class="group relative">
+    <ul class="hidden items-center gap-8 text-[15px] font-medium md:flex">
+      <li><a class="transition hover:text-sage text-sage" href="index.html">Home</a></li>
+      <li><a class="transition hover:text-sage text-ink/70" href="over-mij.html">Over mij</a></li>
+      <li class="group relative">
         <button type="button" aria-haspopup="true" class="flex items-center gap-1.5 transition hover:text-sage text-ink/70">Onderwerpen <svg viewBox="0 0 24 24" class="h-4 w-4 transition group-hover:rotate-180 group-focus-within:rotate-180" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
         <div class="invisible absolute left-1/2 top-full z-40 w-52 -translate-x-1/2 pt-4 opacity-0 transition duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
           <div role="menu" class="rounded-2xl border border-sage/10 bg-white p-2 shadow-lift"><a role="menuitem" class="block rounded-xl px-4 py-2.5 transition hover:bg-sage-soft hover:text-sage text-ink/80" href="burn-out.html">Burn-out</a><a role="menuitem" class="block rounded-xl px-4 py-2.5 transition hover:bg-sage-soft hover:text-sage text-ink/80" href="depressie.html">Depressie</a><a role="menuitem" class="block rounded-xl px-4 py-2.5 transition hover:bg-sage-soft hover:text-sage text-ink/80" href="zingeving.html">Zingeving</a><a role="menuitem" class="block rounded-xl px-4 py-2.5 transition hover:bg-sage-soft hover:text-sage text-ink/80" href="stress.html">Stress</a></div>
         </div>
-      </li><li><a class="transition hover:text-sage text-ink/70" href="contact.html">Contact</a></li></ul>
+      </li>
+      <li><a class="transition hover:text-sage text-ink/70" href="contact.html">Contact</a></li>
+      <li class="pl-1">
+        <a class="inline-flex items-center gap-1.5 rounded-full bg-sage-soft/80 px-4 py-1.5 text-[14px] font-medium text-sage transition hover:bg-sage hover:text-cream" href="organisatie-en-verandering.html">Organisatie &amp; Verandering <span aria-hidden="true">&rarr;</span></a>
+      </li>
+    </ul>
     <div class="flex items-center gap-3">
       <a href="contact.html" class="hidden rounded-full bg-sage px-6 py-3 text-sm font-semibold text-cream shadow-soft transition hover:-translate-y-0.5 hover:bg-sage-dark sm:inline-block">Kennismakingsgesprek</a>
       <button id="burger" class="grid h-11 w-11 place-items-center rounded-full text-sage md:hidden" aria-label="Menu" aria-expanded="false">
@@ -177,11 +185,12 @@ body{-webkit-font-smoothing:antialiased}
   <div id="mobile" class="hidden max-h-[80vh] overflow-y-auto border-t border-sage/10 bg-cream px-6 pb-6 md:hidden">
     <a class="block py-3" href="index.html">Home</a>
     <a class="block py-3" href="over-mij.html">Over mij</a>
-    <details >
+    <details>
       <summary class="cursor-pointer list-none py-3">Onderwerpen <span class="text-ink/40">&#9662;</span></summary>
       <a class="block py-2.5 pl-4 text-ink/80" href="burn-out.html">Burn-out</a><a class="block py-2.5 pl-4 text-ink/80" href="depressie.html">Depressie</a><a class="block py-2.5 pl-4 text-ink/80" href="zingeving.html">Zingeving</a><a class="block py-2.5 pl-4 text-ink/80" href="stress.html">Stress</a>
     </details>
     <a class="block py-3" href="contact.html">Contact</a>
+    <a class="my-2 block rounded-xl bg-sage-soft/80 px-4 py-3 font-medium text-sage" href="organisatie-en-verandering.html">Organisatie &amp; Verandering &rarr;</a>
     <a class="mt-2 block rounded-full bg-sage px-6 py-3 text-center font-semibold text-cream" href="contact.html">Kennismakingsgesprek</a>
   </div>
 </header>
@@ -205,7 +214,6 @@ body{-webkit-font-smoothing:antialiased}
     </div>
     <div class="reveal d2 relative">
       <div class="absolute -bottom-5 -left-5 h-full w-full rounded-[2rem] bg-sand"></div>
-      <!-- Vervang de foto door je eigen foto (bijv. images/hero.jpg) -->
       <div class="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-sage-soft shadow-lift">
         <img src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1000&q=80" alt="Rustig, mistig landschap met bos en heuvels" class="h-full w-full object-cover">
       </div>
@@ -386,6 +394,7 @@ body{-webkit-font-smoothing:antialiased}
       <p><a class="hover:text-sage hover:underline" href="depressie.html">Depressie</a></p>
       <p><a class="hover:text-sage hover:underline" href="zingeving.html">Zingeving</a></p>
       <p><a class="hover:text-sage hover:underline" href="stress.html">Stress</a></p>
+      <p><a class="hover:text-sage hover:underline" href="organisatie-en-verandering.html">Organisatie &amp; Verandering</a></p>
       <p><a class="hover:text-sage hover:underline" href="contact.html">Contact</a></p>
       <p><a class="hover:text-sage hover:underline" href="privacy.html">Privacyverklaring</a></p>
     </div>
